@@ -1,5 +1,6 @@
 using System.Text;
 using AppDoLojista.Api.Middleware;
+using AppDoLojista.Application.Settings;
 using AppDoLojista.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -15,20 +16,30 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? "Host=localhost;Port=5432;Database=appdolojista;Username=postgres;Password=postgres";
 builder.Services.AddInfrastructure(connectionString);
 
-// JWT (esqueleto — emissão de token entra com os endpoints de auth).
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "troque-esta-chave-de-desenvolvimento-com-ao-menos-32-bytes";
+// JWT
+var jwtSettings = new JwtSettings
+{
+    Issuer = builder.Configuration["Jwt:Issuer"] ?? "appdolojista",
+    Audience = builder.Configuration["Jwt:Audience"] ?? "appdolojista",
+    Key = builder.Configuration["Jwt:Key"] ?? "troque-esta-chave-de-desenvolvimento-com-ao-menos-32-bytes"
+};
+builder.Services.AddSingleton(jwtSettings);
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.MapInboundClaims = false; // preserva "sub", "tenant_id", "role" como vieram
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "appdolojista",
-            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "appdolojista",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+            ValidIssuer = jwtSettings.Issuer,
+            ValidAudience = jwtSettings.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key)),
+            RoleClaimType = "role",
+            NameClaimType = "name"
         };
     });
 builder.Services.AddAuthorization();

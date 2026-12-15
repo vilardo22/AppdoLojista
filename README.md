@@ -85,9 +85,29 @@ npm run dev   # http://localhost:5173
 > `*.localhost` resolve para 127.0.0.1 na maioria dos sistemas. No frontend, acesse
 > `http://lojaa.localhost:5173` para a vitrine da Loja A.
 
-## Status (Fase 1 do Planner)
+## Testes
 
-Fundação multi-tenant: entidades do PRD, global query filter, middleware de subdomínio,
-endpoints de demonstração (health, produtos, plataforma). Próximas fases: carrinho/checkout
-WhatsApp, painel do lojista, onboarding + billing Asaas, super-admin + trust & safety.
-Ver `docs/Planner-do-Projeto.md`.
+```bash
+cd backend
+dotnet test
+```
+
+- `MultiTenantIsolationTests` — isolamento entre lojas (loja A não vê dados da loja B;
+  super-admin vê todos; tenant não resolvido não vê nada). Rodam com EF InMemory.
+- `StockOversellTests` — o decremento de estoque é guardado contra oversell (SQLite).
+  O teste de concorrência real (paralelo) roda contra Postgres — ver Planner/Fase 6.
+
+## Status
+
+**Fase 1 — fundação multi-tenant (concluída):** entidades do PRD, global query filter,
+middleware de subdomínio, endpoints de demonstração, testes de isolamento.
+
+**Fase 2 — loja (em andamento):**
+- Identificação do cliente sem senha (CPF/CNPJ validado + JWT) — `POST /api/customers/identify`
+- Pedido com **decremento atômico de estoque** (transação + guarda contra oversell) e link
+  do WhatsApp — `POST /api/orders`
+- "Meus Pedidos" — `GET /api/orders/mine`
+- Job em background que expira pedidos PENDING vencidos e devolve o estoque
+
+Próximas: carrinho no storefront, upload de imagens (R2), painel do lojista, onboarding +
+billing Asaas, super-admin + trust & safety. Ver `docs/Planner-do-Projeto.md`.
