@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>AppDoLojista.Application</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AppDoLojista.Domain\AppDoLojista.Domain.csproj" />
+  </ItemGroup>
+</Project>
